@@ -1,6 +1,7 @@
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, StaleElementReferenceException
+from selenium.webdriver.common.by import By
 import allure
 
 class BasePage:
@@ -64,4 +65,10 @@ class BasePage:
     def wait_for_element_invisible(self, locator, timeout=10):
         WebDriverWait(self.driver, timeout).until(
             EC.invisibility_of_element_located(locator)
+        )
+    
+    @allure.step("Ожидание изменения URL")
+    def wait_for_url_contains(self, text, timeout=10):
+        WebDriverWait(self.driver, timeout).until(
+            EC.url_contains(text)
         )

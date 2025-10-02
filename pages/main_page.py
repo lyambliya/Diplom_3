@@ -65,3 +65,9 @@ class MainPage(BasePage):
     
     def is_main_page_loaded(self):
         return self.is_element_visible(MainPageLocators.CONSTRUCTOR_TITLE)
+    
+    def is_order_feed_page_loaded(self):
+        return "/feed" in self.get_current_url()
+    
+    def wait_for_modal_to_close(self):
+        self.wait_for_element_invisible(CommonLocators.MODAL)

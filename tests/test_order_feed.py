@@ -17,40 +17,25 @@ class TestOrderFeed:
         if orders:
             orders[0].click()
             
-            time.sleep(2)
+            order_feed_page.wait_for_modal_appearance()  
             
             modal_visible = order_feed_page.is_modal_visible()
             
-            if not modal_visible:
-                current_url = driver.current_url
-                if "/feed/" in current_url:
-                    assert True
-                else:
-                    pytest.skip("Модальное окно не открылось при клике на заказ")
-            else:
-                assert True
+            assert modal_visible or "/feed/" in driver.current_url
         else:
             pytest.skip("Нет заказов для тестирования")
     
     @allure.title("Заказы пользователя из раздела История заказов отображаются в ленте заказов")
-    def test_user_orders_in_order_feed(self, logged_in_user):
+    def test_user_orders_in_order_feed(self, logged_in_user, created_order):
         driver, user_data = logged_in_user
         
-        api_client = user_data["api_client"]
         order_feed_page = OrderFeedPage(driver)
         order_feed_page.open(ORDER_FEED_PAGE)
         
-        response = api_client.create_order(["61c0c5a71d1f82001bdaaa6d", "61c0c5a71d1f82001bdaaa6f"])
-        if response.status_code == 200:
-            order_data = response.json()
-            order_number = str(order_data['order']['number'])
-            
-            order_feed_page.refresh()
-            
-            orders = order_feed_page.find_elements(OrderFeedLocators.ORDER_ITEM, timeout=10)
-            assert len(orders) > 0, "Заказы не загрузились в ленту"
-        else:
-            pytest.skip("Не удалось создать заказ")
+        order_feed_page.refresh()
+        
+        orders = order_feed_page.find_elements(OrderFeedLocators.ORDER_ITEM, timeout=10)
+        assert len(orders) > 0, "Заказы не загрузились в ленту"
     
     @allure.title("При создании нового заказа счётчик Выполнено за всё время увеличивается")
     def test_total_orders_counter_increase(self, logged_in_user):

@@ -1,6 +1,8 @@
 from .base_page import BasePage
 from locators import OrderFeedLocators, CommonLocators
 import allure
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 class OrderFeedPage(BasePage):
     
@@ -13,8 +15,11 @@ class OrderFeedPage(BasePage):
     def get_order_number(self, index=0):
         orders = self.find_elements(OrderFeedLocators.ORDER_ITEM)
         if orders and index < len(orders):
-            number_element = orders[index].find_element(*OrderFeedLocators.ORDER_NUMBER)
-            return number_element.text
+            try:
+                number_element = orders[index].find_element(*OrderFeedLocators.ORDER_NUMBER)
+                return number_element.text
+            except:
+                return None
         return None
     
     def get_all_order_numbers(self):
@@ -51,3 +56,13 @@ class OrderFeedPage(BasePage):
     
     def is_modal_visible(self):
         return self.is_element_visible(CommonLocators.MODAL)
+    
+    @allure.step("Ожидание появления модального окна")
+    def wait_for_modal_appearance(self, timeout=3):
+        """Ждем появления модального окна в течение указанного времени"""
+        try:
+            WebDriverWait(self.driver, timeout).until(
+                EC.visibility_of_element_located(CommonLocators.MODAL)
+            )
+        except:
+            pass

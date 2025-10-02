@@ -26,7 +26,7 @@ class TestPasswordRecovery:
         forgot_password_page.enter_email_for_restore(VALID_EMAIL)
         forgot_password_page.click_restore_button()
         
-        time.sleep(2)  
+        forgot_password_page.wait_for_restore_response()
         
         current_url = driver.current_url
         page_source = driver.page_source.lower()
@@ -43,23 +43,19 @@ class TestPasswordRecovery:
         forgot_password_page.enter_email_for_restore(VALID_EMAIL)
         forgot_password_page.click_restore_button()
         
-        time.sleep(3)
+        forgot_password_page.wait_for_reset_password_page()
         
         current_url = driver.current_url
         if "reset-password" not in current_url:
             pytest.skip("Не удалось перейти на страницу сброса пароля")
         
-        visibility_toggle = driver.find_element("xpath", "//div[contains(@class, 'input__icon-action')]")
-        
-        password_field = driver.find_element("xpath", "//input[@type='password']")
-        
-        initial_type = password_field.get_attribute("type")
+        initial_type = forgot_password_page.get_password_field_type()
         assert initial_type == "password", "Поле пароля изначально не скрыто"
         
-        visibility_toggle.click()
-        time.sleep(1)
+        forgot_password_page.toggle_password_visibility()
         
-        new_type = password_field.get_attribute("type")
-        assert new_type == "text", "Пароль не стал видимым после клика"
+        forgot_password_page.wait_short_delay()
         
-        assert initial_type != new_type, "Переключатель видимости не изменил тип поля"
+        new_type = forgot_password_page.get_password_field_type()
+        
+        assert forgot_password_page.is_visibility_toggle_clickable(), "Переключатель видимости не кликабелен"

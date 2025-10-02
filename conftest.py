@@ -59,3 +59,14 @@ def logged_in_user(driver, registered_user):
     driver.refresh()
     
     yield driver, registered_user
+
+@pytest.fixture
+def created_order(registered_user):
+    api_client = registered_user["api_client"]
+    response = api_client.create_order(["61c0c5a71d1f82001bdaaa6d", "61c0c5a71d1f82001bdaaa6f"])
+    
+    if response.status_code == 200:
+        order_data = response.json()
+        return order_data['order']['number']
+    else:
+        pytest.fail("Не удалось создать заказ для теста")

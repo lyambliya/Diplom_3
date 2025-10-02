@@ -25,7 +25,7 @@ class TestMainFunctionality:
         main_page.open(MAIN_PAGE)
         main_page.go_to_order_feed()
         
-        assert "/feed" in driver.current_url
+        assert main_page.is_order_feed_page_loaded()
     
     @allure.title("Открытие модального окна с деталями ингредиента")
     def test_ingredient_modal_opening(self, logged_in_user):
@@ -46,9 +46,7 @@ class TestMainFunctionality:
         assert main_page.is_modal_visible()
         main_page.close_modal()
         
-        time.sleep(1)
-        
-        assert not main_page.is_modal_visible()
+        main_page.wait_for_modal_to_close()
     
     @allure.title("Увеличение счетчика ингредиента при добавлении")
     def test_ingredient_counter_increase(self, logged_in_user):
