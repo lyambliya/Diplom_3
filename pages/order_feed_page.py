@@ -59,7 +59,6 @@ class OrderFeedPage(BasePage):
     
     @allure.step("Ожидание появления модального окна")
     def wait_for_modal_appearance(self, timeout=3):
-        """Ждем появления модального окна в течение указанного времени"""
         try:
             WebDriverWait(self.driver, timeout).until(
                 EC.visibility_of_element_located(CommonLocators.MODAL)

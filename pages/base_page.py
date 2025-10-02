@@ -1,7 +1,6 @@
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, StaleElementReferenceException
-from selenium.webdriver.common.by import By
 import allure
 
 class BasePage:
@@ -67,8 +66,24 @@ class BasePage:
             EC.invisibility_of_element_located(locator)
         )
     
-    @allure.step("Ожидание изменения URL")
-    def wait_for_url_contains(self, text, timeout=10):
+    def get_page_source(self):
+        return self.driver.page_source
+    
+    def wait_for_page_load(self, timeout=10):
         WebDriverWait(self.driver, timeout).until(
-            EC.url_contains(text)
+            lambda driver: driver.execute_script("return document.readyState") == "complete"
+        )
+    
+    @allure.step("Получить видимый текст страницы")
+    def get_visible_text(self):
+        return self.driver.find_element("tag name", "body").text
+    
+    @allure.step("Ожидание загрузки контента")
+    def wait_for_content_loaded(self, timeout=10):
+        WebDriverWait(self.driver, timeout).until(
+            lambda driver: driver.execute_script(
+                "return document.readyState === 'complete' && "
+                "document.getElementById('root') && "
+                "document.getElementById('root').children.length > 0"
+            )
         )

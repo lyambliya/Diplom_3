@@ -2,6 +2,8 @@ from .base_page import BasePage
 from locators import MainPageLocators, NavigationLocators, CommonLocators
 import allure
 from selenium.webdriver import ActionChains
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 class MainPage(BasePage):
     
@@ -71,3 +73,24 @@ class MainPage(BasePage):
     
     def wait_for_modal_to_close(self):
         self.wait_for_element_invisible(CommonLocators.MODAL)
+
+    @allure.step("Ожидание закрытия модального окна")
+    def wait_for_modal_to_close(self, timeout=5):
+        self.wait_for_element_invisible(CommonLocators.MODAL, timeout)
+    
+    @allure.step("Ожидание обновления счетчика")
+    def wait_for_counter_update(self, ingredient_index, initial_counter, timeout=5):
+        def counter_updated(driver):
+            current_counter = self.get_ingredient_counter(ingredient_index)
+            return current_counter > initial_counter
+        
+        WebDriverWait(self.driver, timeout).until(counter_updated)
+    
+    @allure.step("Ожидание загрузки страницы")
+    def wait_for_page_load(self, timeout=5):
+        WebDriverWait(self.driver, timeout).until(
+            lambda driver: driver.execute_script("return document.readyState") == "complete"
+        )
+    
+    def is_order_feed_page_loaded(self):
+        return "/feed" in self.get_current_url()

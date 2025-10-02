@@ -1,6 +1,5 @@
 import pytest
 import allure
-import time
 from pages.main_page import MainPage
 from pages.profile_page import ProfilePage
 from urls import MAIN_PAGE, ORDER_HISTORY_PAGE
@@ -47,6 +46,8 @@ class TestMainFunctionality:
         main_page.close_modal()
         
         main_page.wait_for_modal_to_close()
+        
+        assert not main_page.is_modal_visible()
     
     @allure.title("Увеличение счетчика ингредиента при добавлении")
     def test_ingredient_counter_increase(self, logged_in_user):
@@ -57,37 +58,39 @@ class TestMainFunctionality:
         initial_counter = main_page.get_ingredient_counter(5)
         main_page.drag_ingredient_to_constructor(5)
         
-        time.sleep(1)
+        main_page.wait_for_counter_update(5, initial_counter)
         
         new_counter = main_page.get_ingredient_counter(5)
         assert new_counter > initial_counter
     
     @allure.title("Оформление заказа авторизованным пользователем")
-    def test_order_creation_by_logged_in_user(self, logged_in_user):
+    def test_order_creation_by_logged_in_user(self, logged_in_user, created_order):
         driver, user_data = logged_in_user
         
-        api_client = user_data["api_client"]
-        response = api_client.create_order(["61c0c5a71d1f82001bdaaa6d", "61c0c5a71d1f82001bdaaa6f"])
-        
-        assert response.status_code == 200, f"Не удалось создать заказ: {response.text}"
-        
-        order_data = response.json()
-        assert order_data['success'] == True, "Заказ не был создан успешно"
-        
-        order_number = str(order_data['order']['number'])
+        order_number = str(created_order)
         
         main_page = MainPage(driver)
         main_page.open(MAIN_PAGE)
         
+        main_page.wait_for_content_loaded()
+        
         main_page.go_to_personal_account()
-        time.sleep(2)
+        
+        main_page.wait_for_content_loaded()
         
         profile_page = ProfilePage(driver)
         profile_page.go_to_order_history()
-        time.sleep(3)
         
-        current_url = driver.current_url
+        profile_page.wait_for_order_history_load()
+        
+        profile_page.wait_for_orders_to_appear()
+        
+        current_url = profile_page.get_current_url()
         assert "/account/order-history" in current_url, "Не удалось перейти в историю заказов"
         
-        page_source = driver.page_source
+        visible_text = profile_page.get_visible_text()
+        assert "история заказов" in visible_text.lower(), "Страница истории заказов не загрузилась"
+        assert "загрузка..." not in visible_text.lower(), "Страница все еще загружается"
+        
+        page_source = profile_page.get_page_source()
         assert order_number in page_source, f"Заказ {order_number} не найден в истории заказов"
